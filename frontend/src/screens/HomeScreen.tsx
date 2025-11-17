@@ -54,16 +54,16 @@ const HomeScreen: React.FC = () => {
       },
       {
         id: '2',
-        title: 'Spanish News Article',
-        language: 'Spanish',
+        title: 'English News Article',
+        language: 'English',
         progress: 35,
         wordsLearned: 18,
         totalWords: 95,
       },
       {
         id: '3',
-        title: 'French Recipe',
-        language: 'French',
+        title: 'English Short Story',
+        language: 'English',
         progress: 80,
         wordsLearned: 62,
         totalWords: 78,
@@ -100,7 +100,7 @@ const HomeScreen: React.FC = () => {
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.greeting}>Welcome back!</Text>
-          <Text style={styles.subGreeting}>Continue your learning journey</Text>
+          <Text style={styles.subGreeting}>Keep improving your English</Text>
         </View>
 
         {/* Search Bar */}
@@ -126,14 +126,14 @@ const HomeScreen: React.FC = () => {
               <View style={styles.statDivider} />
 
               <View style={styles.statItem}>
-                <Text style={styles.statLabel}>Current Streak</Text>
+                <Text style={styles.statLabel}>Daily Streak</Text>
                 <Text style={styles.statValue}>{stats.streak} days</Text>
               </View>
 
               <View style={styles.statDivider} />
 
               <View style={styles.statItem}>
-                <Text style={styles.statLabel}>Level</Text>
+                <Text style={styles.statLabel}>Your Level</Text>
                 <Text style={styles.statValue}>{stats.level}</Text>
               </View>
             </View>
@@ -175,7 +175,7 @@ const HomeScreen: React.FC = () => {
           {documents.length === 0 ? (
             <Card variant="outlined" size="large" style={styles.emptyState}>
               <Text style={styles.emptyStateText}>
-                No documents yet. Upload a PDF to get started!
+                No documents yet. Upload a PDF to start learning!
               </Text>
               <Button
                 label="Upload Document"
@@ -200,12 +200,12 @@ const HomeScreen: React.FC = () => {
 
         {/* Quick Tips Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Quick Tips</Text>
+          <Text style={styles.sectionTitle}>Learning Tips</Text>
           <Card variant="default" size="base">
-            <Text style={styles.tipTitle}>🎯 Pro Tip</Text>
+            <Text style={styles.tipTitle}>💡 Pro Tip</Text>
             <Text style={styles.tipContent}>
-              Practice for just 15 minutes daily. Spaced repetition is the key to
-              long-term retention!
+              Study just 15 minutes daily! Consistent practice with spaced repetition
+              is the secret to mastering vocabulary.
             </Text>
           </Card>
         </View>

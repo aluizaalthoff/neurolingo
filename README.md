@@ -1,10 +1,10 @@
-# Neurolingo - Language Learning App
+# Neurolingo - English Learning App
 
-A mobile language learning application built with React Native that helps users learn languages through contextual reading, interactive exercises, and AI-powered evaluation.
+A mobile application built with React Native that helps users master English through contextual reading, interactive exercises, and AI-powered evaluation.
 
 ## Project Overview
 
-Neurolingo uses PDF documents as the primary learning material. Users underline words they don't know, receive AI-powered explanations, practice with various exercises, and track their learning progress.
+Neurolingo uses PDF documents as the primary learning material. Users can read English texts, highlight unknown words, receive AI-powered explanations, practice with various exercises, and track their learning progress. All app content is in English to maximize language exposure.
 
 ## Tech Stack
 
@@ -101,13 +101,14 @@ neurolingo/
 
 ## Key Features
 
-- 📖 PDF-based learning materials
-- ✏️ Interactive word highlighting
-- 🤖 AI-powered explanations
-- 📝 Note-taking system
-- 🎯 Multiple exercise types
-- 📊 Progress tracking
-- 🔄 Spaced repetition scheduling
+- 📖 PDF-based English learning materials
+- ✏️ Interactive word highlighting and underlining
+- 🤖 AI-powered word definitions and explanations
+- 📝 Note-taking system for personal annotations
+- 🎯 Multiple exercise types (sentence construction, translation, synonyms)
+- 📊 Progress tracking and learning analytics
+- 🔄 Spaced repetition scheduling for optimal retention
+- 🌐 100% English interface for maximum language immersion
 
 ## API Integration
 

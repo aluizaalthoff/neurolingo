@@ -112,7 +112,7 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={theme.colors.primary[500]} />
-          <Text style={styles.loadingText}>Loading PDF...</Text>
+          <Text style={styles.loadingText}>Loading document...</Text>
         </View>
       </SafeAreaView>
     );
@@ -122,7 +122,7 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>No pages found</Text>
+          <Text style={styles.emptyText}>No content found</Text>
         </View>
       </SafeAreaView>
     );
@@ -186,7 +186,7 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
           {/* Stats */}
           <View style={styles.toolbarStats}>
             <Text style={styles.toolbarStatText}>
-              📌 {pageHighlights.length} words on this page
+              📌 {pageHighlights.length} words highlighted
             </Text>
           </View>
         </View>
