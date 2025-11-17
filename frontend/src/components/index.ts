@@ -18,3 +18,9 @@ export type { WordExplanation } from './WordExplanationModal';
 export { default as StarRating } from './StarRating';
 
 export { default as NotesEditor } from './NotesEditor';
+
+export { default as WordBank } from './WordBank';
+export type { WordBankProps } from './WordBank';
+
+export { default as ExerciseResults } from './ExerciseResults';
+export type { ExerciseResultsProps } from './ExerciseResults';
