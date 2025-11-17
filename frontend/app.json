@@ -1,0 +1,11 @@
+{
+  "name": "Neurolingo",
+  "displayName": "Neurolingo - Learn English",
+  "version": "0.1.0",
+  "description": "English language learning app with AI-powered explanations",
+  "icon": "src/assets/icon.png",
+  "splash": {
+    "themedIcon": true,
+    "backgroundColor": "#ffffff"
+  }
+}
