@@ -15,6 +15,8 @@ import {
   Alert,
 } from 'react-native';
 import { theme } from '../theme';
+import StarRating from './StarRating';
+import NotesEditor from './NotesEditor';
 
 export interface WordExplanation {
   word: string;
@@ -35,6 +37,12 @@ interface WordExplanationModalProps {
   onClose: () => void;
   onMarkAsLearning?: () => void;
   onMarkAsKnown?: () => void;
+
+  // Week 4: Notes and Rating
+  note?: string;
+  knowledgeRating?: number;
+  onNoteSave?: (note: string) => void;
+  onRatingChange?: (rating: number) => void;
 }
 
 const WordExplanationModal: React.FC<WordExplanationModalProps> = ({
@@ -45,6 +53,10 @@ const WordExplanationModal: React.FC<WordExplanationModalProps> = ({
   onClose,
   onMarkAsLearning,
   onMarkAsKnown,
+  note = '',
+  knowledgeRating = 0,
+  onNoteSave,
+  onRatingChange,
 }) => {
   const styles = useStyles();
 
@@ -149,6 +161,27 @@ const WordExplanationModal: React.FC<WordExplanationModalProps> = ({
                     </View>
                   </View>
                 )}
+
+                {/* Week 4: Knowledge Rating */}
+                <View style={styles.section}>
+                  <Text style={styles.sectionLabel}>How well do you know this word?</Text>
+                  <StarRating
+                    rating={knowledgeRating}
+                    onRatingChange={onRatingChange || (() => {})}
+                    size="large"
+                    interactive={true}
+                    showLabel={true}
+                  />
+                </View>
+
+                {/* Week 4: Notes */}
+                <View style={styles.section}>
+                  <NotesEditor
+                    initialNote={note}
+                    onNoteSave={onNoteSave || (() => {})}
+                    editable={true}
+                  />
+                </View>
               </>
             ) : null}
           </ScrollView>

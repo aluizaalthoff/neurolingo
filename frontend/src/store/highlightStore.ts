@@ -15,6 +15,11 @@ export interface Highlight {
   createdAt: Date;
   wordState: 'underlined' | 'learning' | 'known';
   wordId?: string; // Reference to word in database
+
+  // Week 4: Notes and Rating
+  note?: string; // User's personal note about this word
+  knowledgeRating?: number; // 1-5 stars: how well user knows the word
+  ratedAt?: Date; // When the rating was last updated
 }
 
 interface HighlightState {
@@ -48,6 +53,12 @@ interface HighlightState {
   clearPageHighlights: (pageNumber: number) => void;
   updateHighlightState: (id: string, newState: 'underlined' | 'learning' | 'known') => void;
 
+  // Week 4: Notes and Rating Actions
+  updateNote: (id: string, note: string) => void;
+  removeNote: (id: string) => void;
+  setKnowledgeRating: (id: string, rating: number) => void; // 1-5 stars
+  getHighlightsByRating: (minRating: number) => Highlight[];
+
   // Selectors
   getFilteredHighlights: () => Highlight[];
   getStatistics: () => {
@@ -55,6 +66,8 @@ interface HighlightState {
     underlined: number;
     learning: number;
     known: number;
+    averageRating: number;
+    wordsWithNotes: number;
   };
 }
 
@@ -195,14 +208,50 @@ export const useHighlightStore = create<HighlightState>((set, get) => ({
     return filtered;
   },
 
+  // Update note
+  updateNote: (id, note) => {
+    get().updateHighlight(id, { note });
+  },
+
+  // Remove note
+  removeNote: (id) => {
+    get().updateHighlight(id, { note: undefined });
+  },
+
+  // Set knowledge rating (1-5 stars)
+  setKnowledgeRating: (id, rating) => {
+    if (rating < 1 || rating > 5) {
+      console.warn('Rating must be between 1 and 5');
+      return;
+    }
+    get().updateHighlight(id, {
+      knowledgeRating: rating,
+      ratedAt: new Date(),
+    });
+  },
+
+  // Get highlights by minimum rating
+  getHighlightsByRating: (minRating) => {
+    return get().highlights.filter(
+      h => h.knowledgeRating && h.knowledgeRating >= minRating
+    );
+  },
+
   // Get statistics
   getStatistics: () => {
     const highlights = get().highlights;
+    const ratedHighlights = highlights.filter(h => h.knowledgeRating);
+    const averageRating = ratedHighlights.length > 0
+      ? ratedHighlights.reduce((sum, h) => sum + (h.knowledgeRating || 0), 0) / ratedHighlights.length
+      : 0;
+
     return {
       total: highlights.length,
       underlined: highlights.filter(h => h.wordState === 'underlined').length,
       learning: highlights.filter(h => h.wordState === 'learning').length,
       known: highlights.filter(h => h.wordState === 'known').length,
+      averageRating: Math.round(averageRating * 10) / 10, // Round to 1 decimal
+      wordsWithNotes: highlights.filter(h => h.note && h.note.trim().length > 0).length,
     };
   },
 }));

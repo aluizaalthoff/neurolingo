@@ -53,6 +53,8 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
   const highlights = useHighlightStore((state) => state.highlights);
   const addHighlight = useHighlightStore((state) => state.addHighlight);
   const removeHighlight = useHighlightStore((state) => state.removeHighlight);
+  const updateHighlight = useHighlightStore((state) => state.updateHighlight);
+  const setKnowledgeRating = useHighlightStore((state) => state.setKnowledgeRating);
   const getHighlightsByPage = useHighlightStore((state) => state.getHighlightsByPage);
 
   const scrollViewRef = useRef<ScrollView>(null);
@@ -158,6 +160,25 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
       addHighlight(updated);
     }
     handleCloseModal();
+  };
+
+  // Week 4: Note and Rating handlers
+  const getCurrentHighlight = () => {
+    return highlights.find(h => h.wordText === selectedWord);
+  };
+
+  const handleNoteSave = (note: string) => {
+    const highlight = getCurrentHighlight();
+    if (highlight) {
+      updateHighlight(highlight.id, { note });
+    }
+  };
+
+  const handleRatingChange = (rating: number) => {
+    const highlight = getCurrentHighlight();
+    if (highlight) {
+      setKnowledgeRating(highlight.id, rating);
+    }
   };
 
   const handleNextPage = () => {
@@ -277,6 +298,10 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
         onClose={handleCloseModal}
         onMarkAsLearning={handleMarkAsLearning}
         onMarkAsKnown={handleMarkAsKnown}
+        note={getCurrentHighlight()?.note || ''}
+        knowledgeRating={getCurrentHighlight()?.knowledgeRating || 0}
+        onNoteSave={handleNoteSave}
+        onRatingChange={handleRatingChange}
       />
     </SafeAreaView>
   );

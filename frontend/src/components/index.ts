@@ -14,3 +14,7 @@ export type { InputProps } from './Input';
 
 export { default as WordExplanationModal } from './WordExplanationModal';
 export type { WordExplanation } from './WordExplanationModal';
+
+export { default as StarRating } from './StarRating';
+
+export { default as NotesEditor } from './NotesEditor';
