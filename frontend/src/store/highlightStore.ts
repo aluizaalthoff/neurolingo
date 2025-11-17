@@ -52,6 +52,7 @@ interface HighlightState {
   clearAllHighlights: () => void;
   clearPageHighlights: (pageNumber: number) => void;
   updateHighlightState: (id: string, newState: 'underlined' | 'learning' | 'known') => void;
+  setHighlights: (highlights: Highlight[]) => void; // For persistence loading
 
   // Week 4: Notes and Rating Actions
   updateNote: (id: string, note: string) => void;
@@ -180,6 +181,11 @@ export const useHighlightStore = create<HighlightState>((set, get) => ({
   // Update highlight state
   updateHighlightState: (id, newState) => {
     get().updateHighlight(id, { wordState: newState });
+  },
+
+  // Set highlights (for persistence loading)
+  setHighlights: (highlights) => {
+    set({ highlights });
   },
 
   // Get filtered highlights

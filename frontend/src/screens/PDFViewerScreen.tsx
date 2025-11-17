@@ -24,6 +24,7 @@ import { getWordExplanation } from '../services/claudeService';
 import useHighlightStore, { Highlight } from '../store/highlightStore';
 import { PDFPage } from '../services/pdfService';
 import { WordExplanation } from '../components/WordExplanationModal';
+import { usePersistence } from '../hooks/usePersistence';
 
 interface PDFViewerScreenProps {
   documentId: string;
@@ -42,6 +43,7 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedText, setSelectedText] = useState('');
   const [showToolbar, setShowToolbar] = useState(true);
+  const [isSyncing, setIsSyncing] = useState(false);
 
   // Modal state
   const [showExplanationModal, setShowExplanationModal] = useState(false);
@@ -59,6 +61,9 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
 
   const scrollViewRef = useRef<ScrollView>(null);
   const styles = useStyles();
+
+  // Initialize persistence (loads and syncs highlights with AsyncStorage)
+  usePersistence();
 
   // Load PDF on mount
   useEffect(() => {
@@ -277,6 +282,11 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
             <Text style={styles.toolbarStatText}>
               📌 {pageHighlights.length} words highlighted
             </Text>
+            {isSyncing && (
+              <Text style={styles.toolbarStatText}>
+                ↻ Saving...
+              </Text>
+            )}
           </View>
         </View>
       )}
