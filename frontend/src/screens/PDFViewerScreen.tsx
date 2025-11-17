@@ -18,10 +18,12 @@ import {
   Dimensions,
 } from 'react-native';
 import { theme } from '../theme';
-import { Button } from '../components';
+import { Button, WordExplanationModal } from '../components';
 import pdfService from '../services/pdfService';
+import { getWordExplanation } from '../services/claudeService';
 import useHighlightStore, { Highlight } from '../store/highlightStore';
 import { PDFPage } from '../services/pdfService';
+import { WordExplanation } from '../components/WordExplanationModal';
 
 interface PDFViewerScreenProps {
   documentId: string;
@@ -40,6 +42,12 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedText, setSelectedText] = useState('');
   const [showToolbar, setShowToolbar] = useState(true);
+
+  // Modal state
+  const [showExplanationModal, setShowExplanationModal] = useState(false);
+  const [selectedWord, setSelectedWord] = useState('');
+  const [wordExplanation, setWordExplanation] = useState<WordExplanation | null>(null);
+  const [explanationLoading, setExplanationLoading] = useState(false);
 
   // Store
   const highlights = useHighlightStore((state) => state.highlights);
@@ -90,6 +98,66 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
       };
       addHighlight(highlight);
     }
+
+    // Open explanation modal
+    openWordExplanation(word);
+  };
+
+  const openWordExplanation = async (word: string) => {
+    setSelectedWord(word);
+    setShowExplanationModal(true);
+    setExplanationLoading(true);
+    setWordExplanation(null);
+
+    try {
+      const explanation = await getWordExplanation(word);
+      setWordExplanation(explanation);
+    } catch (error) {
+      console.error('Error fetching word explanation:', error);
+      setWordExplanation({
+        word,
+        definition: 'Failed to load definition',
+        error: error instanceof Error ? error.message : 'An error occurred',
+      });
+    } finally {
+      setExplanationLoading(false);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setShowExplanationModal(false);
+    setSelectedWord('');
+    setWordExplanation(null);
+  };
+
+  const handleMarkAsLearning = () => {
+    // Update word state to "learning"
+    const highlight = highlights.find(h => h.wordText === selectedWord);
+    if (highlight) {
+      // Create updated highlight
+      const updated: Highlight = {
+        ...highlight,
+        wordState: 'learning',
+      };
+      removeHighlight(highlight.id);
+      addHighlight(updated);
+    }
+    handleCloseModal();
+  };
+
+  const handleMarkAsKnown = () => {
+    // Update word state to "known"
+    const highlight = highlights.find(h => h.wordText === selectedWord);
+    if (highlight) {
+      // Create updated highlight
+      const updated: Highlight = {
+        ...highlight,
+        wordState: 'known',
+      };
+      removeHighlight(highlight.id);
+      addHighlight(updated);
+    }
+    handleCloseModal();
   };
 
   const handleNextPage = () => {
@@ -199,6 +267,17 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
       >
         <Text style={styles.toggleToolbarButtonText}>{showToolbar ? '▼' : '▲'}</Text>
       </TouchableOpacity>
+
+      {/* Word Explanation Modal */}
+      <WordExplanationModal
+        visible={showExplanationModal}
+        word={selectedWord}
+        explanation={wordExplanation}
+        isLoading={explanationLoading}
+        onClose={handleCloseModal}
+        onMarkAsLearning={handleMarkAsLearning}
+        onMarkAsKnown={handleMarkAsKnown}
+      />
     </SafeAreaView>
   );
 };

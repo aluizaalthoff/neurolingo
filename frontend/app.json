@@ -3,9 +3,16 @@
   "displayName": "Neurolingo - Learn English",
   "version": "0.1.0",
   "description": "English language learning app with AI-powered explanations",
-  "icon": "src/assets/icon.png",
   "splash": {
     "themedIcon": true,
     "backgroundColor": "#ffffff"
+  },
+  "slug": "neurolingo",
+  "ios": {
+    "supportsTabletMode": true,
+    "bundleIdentifier": "com.neurolingo.app"
+  },
+  "android": {
+    "package": "com.neurolingo.app"
   }
 }

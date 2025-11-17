@@ -11,3 +11,6 @@ export type { CardVariant, CardSize, CardProps } from './Card';
 
 export { default as Input } from './Input';
 export type { InputProps } from './Input';
+
+export { default as WordExplanationModal } from './WordExplanationModal';
+export type { WordExplanation } from './WordExplanationModal';
