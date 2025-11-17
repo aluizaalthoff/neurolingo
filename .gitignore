@@ -1,0 +1,81 @@
+# Dependencies
+node_modules/
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+dist/
+build/
+*.apk
+*.ipa
+.gradle/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Firebase
+.firebaserc
+firebase-debug.log
+
+# React Native
+.watchmanconfig
+.eslintignore
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+*.tmp
+temp/
+
+# Lock files (optional - uncomment to include)
+# package-lock.json
+# yarn.lock
+
+# Testing
+coverage/
+.nyc_output/
+
+# Device specific
+.idea/modules.xml
+.idea/workspace.xml
+.idea/misc.xml
+.idea/vcs.xml
+
+# Xcode
+.xcworkspace/
+.xcodeproj/
+xcuserdata/
+*.xcarchive
+DerivedData/
+
+# Android
+.gradle/
+local.properties
+*.iml
+.idea/
+out/
+
+# Cache
+.cache/
+.eslintcache
+
+# Emulator data
+seed-data/
+emulator-data/
