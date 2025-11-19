@@ -1,6 +1,6 @@
 /**
  * PDF Viewer Screen
- * Display PDF with word highlighting and underline functionality
+ * Display PDF using react-native-pdf with word highlighting
  * Full-screen with floating toolbar
  */
 
@@ -17,12 +17,12 @@ import {
   Alert,
   Dimensions,
 } from 'react-native';
+import PDFView from 'react-native-pdf';
 import { theme } from '../theme';
 import { Button, WordExplanationModal } from '../components';
 import pdfService from '../services/pdfService';
 import { getWordExplanation } from '../services/claudeService';
 import useHighlightStore, { Highlight } from '../store/highlightStore';
-import { PDFPage } from '../services/pdfService';
 import { WordExplanation } from '../components/WordExplanationModal';
 import { usePersistence } from '../hooks/usePersistence';
 
@@ -38,12 +38,10 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
   documentUrl,
 }) => {
   // State
-  const [pages, setPages] = useState<PDFPage[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedText, setSelectedText] = useState('');
+  const [totalPages, setTotalPages] = useState(1);
   const [showToolbar, setShowToolbar] = useState(true);
-  const [isSyncing, setIsSyncing] = useState(false);
 
   // Modal state
   const [showExplanationModal, setShowExplanationModal] = useState(false);
@@ -59,7 +57,6 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
   const setKnowledgeRating = useHighlightStore((state) => state.setKnowledgeRating);
   const getHighlightsByPage = useHighlightStore((state) => state.getHighlightsByPage);
 
-  const scrollViewRef = useRef<ScrollView>(null);
   const styles = useStyles();
 
   // Initialize persistence (loads and syncs highlights with AsyncStorage)
@@ -74,40 +71,12 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
     try {
       setLoading(true);
       await pdfService.loadPDF(documentUrl);
-      const pdfPages = pdfService.getPages();
-      setPages(pdfPages);
     } catch (error) {
       Alert.alert('Error', 'Failed to load PDF file');
       console.error('PDF loading error:', error);
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleSelectWord = (word: string, pageNumber: number, charIndex: number) => {
-    // Check if word is already highlighted
-    const existingHighlight = highlights.find(
-      h => h.wordText === word && h.pageNumber === pageNumber && h.charIndex === charIndex
-    );
-
-    if (existingHighlight) {
-      removeHighlight(existingHighlight.id);
-    } else {
-      // Add new highlight
-      const highlight: Highlight = {
-        id: `${pageNumber}-${charIndex}-${word}`,
-        wordText: word,
-        pageNumber,
-        charIndex,
-        color: 'yellow',
-        createdAt: new Date(),
-        wordState: 'underlined',
-      };
-      addHighlight(highlight);
-    }
-
-    // Open explanation modal
-    openWordExplanation(word);
   };
 
   const openWordExplanation = async (word: string) => {
@@ -131,6 +100,32 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
     }
   };
 
+  const handleSelectWord = (word: string) => {
+    // Check if word is already highlighted
+    const existingHighlight = highlights.find(
+      h => h.wordText === word && h.pageNumber === currentPage
+    );
+
+    if (existingHighlight) {
+      removeHighlight(existingHighlight.id);
+    } else {
+      // Add new highlight
+      const highlight: Highlight = {
+        id: `${currentPage}-${word}-${Date.now()}`,
+        wordText: word,
+        pageNumber: currentPage,
+        charIndex: 0,
+        color: 'yellow',
+        createdAt: new Date(),
+        wordState: 'underlined',
+      };
+      addHighlight(highlight);
+    }
+
+    // Open explanation modal
+    openWordExplanation(word);
+  };
+
   const handleCloseModal = () => {
     setShowExplanationModal(false);
     setSelectedWord('');
@@ -138,10 +133,8 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
   };
 
   const handleMarkAsLearning = () => {
-    // Update word state to "learning"
     const highlight = highlights.find(h => h.wordText === selectedWord);
     if (highlight) {
-      // Create updated highlight
       const updated: Highlight = {
         ...highlight,
         wordState: 'learning',
@@ -153,10 +146,8 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
   };
 
   const handleMarkAsKnown = () => {
-    // Update word state to "known"
     const highlight = highlights.find(h => h.wordText === selectedWord);
     if (highlight) {
-      // Create updated highlight
       const updated: Highlight = {
         ...highlight,
         wordState: 'known',
@@ -167,7 +158,6 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
     handleCloseModal();
   };
 
-  // Week 4: Note and Rating handlers
   const getCurrentHighlight = () => {
     return highlights.find(h => h.wordText === selectedWord);
   };
@@ -187,7 +177,7 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
   };
 
   const handleNextPage = () => {
-    if (currentPage < pages.length) {
+    if (currentPage < totalPages) {
       setCurrentPage(currentPage + 1);
     }
   };
@@ -199,7 +189,7 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
   };
 
   const pageHighlights = getHighlightsByPage(currentPage);
-  const currentPageData = pages[currentPage - 1];
+  const pdfPath = pdfService.getPDFPath();
 
   if (loading) {
     return (
@@ -212,11 +202,11 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
     );
   }
 
-  if (pages.length === 0) {
+  if (!pdfPath) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>No content found</Text>
+          <Text style={styles.emptyText}>No document found</Text>
         </View>
       </SafeAreaView>
     );
@@ -230,25 +220,41 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
           {documentTitle}
         </Text>
         <Text style={styles.pageInfo}>
-          Page {currentPage} of {pages.length}
+          Page {currentPage} of {totalPages}
         </Text>
       </View>
 
-      {/* PDF Content */}
-      <ScrollView
-        ref={scrollViewRef}
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={true}
-      >
-        {currentPageData && (
-          <PDFPageRenderer
-            page={currentPageData}
-            highlights={pageHighlights}
-            onSelectWord={handleSelectWord}
-          />
-        )}
-      </ScrollView>
+      {/* PDF Viewer */}
+      <View style={styles.pdfContainer}>
+        <PDFView
+          source={{ uri: pdfPath, cache: true }}
+          style={styles.pdfView}
+          page={currentPage}
+          onLoadComplete={(numberOfPages: number) => {
+            setTotalPages(numberOfPages);
+            pdfService.setPageCount(numberOfPages);
+            setLoading(false);
+          }}
+          onPageChanged={(page: number) => {
+            setCurrentPage(page);
+          }}
+          onError={(error) => {
+            console.error('PDF error:', error);
+            Alert.alert('Error', 'Failed to load PDF');
+          }}
+          enablePaging={true}
+          enableAntialiasing={true}
+          horizontal={false}
+          progressIndicator={(loaded, total) => (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color={theme.colors.primary[500]} />
+              <Text style={styles.loadingText}>
+                Loading page {loaded}/{total}...
+              </Text>
+            </View>
+          )}
+        />
+      </View>
 
       {/* Floating Toolbar */}
       {showToolbar && (
@@ -268,10 +274,10 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
             <TouchableOpacity
               style={[
                 styles.toolbarButton,
-                currentPage === pages.length && styles.toolbarButtonDisabled,
+                currentPage === totalPages && styles.toolbarButtonDisabled,
               ]}
               onPress={handleNextPage}
-              disabled={currentPage === pages.length}
+              disabled={currentPage === totalPages}
             >
               <Text style={styles.toolbarButtonText}>Next →</Text>
             </TouchableOpacity>
@@ -282,11 +288,6 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
             <Text style={styles.toolbarStatText}>
               📌 {pageHighlights.length} words highlighted
             </Text>
-            {isSyncing && (
-              <Text style={styles.toolbarStatText}>
-                ↻ Saving...
-              </Text>
-            )}
           </View>
         </View>
       )}
@@ -314,73 +315,6 @@ const PDFViewerScreen: React.FC<PDFViewerScreenProps> = ({
         onRatingChange={handleRatingChange}
       />
     </SafeAreaView>
-  );
-};
-
-// PDF Page Renderer Component
-interface PDFPageRendererProps {
-  page: PDFPage;
-  highlights: Highlight[];
-  onSelectWord: (word: string, pageNumber: number, charIndex: number) => void;
-}
-
-const PDFPageRenderer: React.FC<PDFPageRendererProps> = ({
-  page,
-  highlights,
-  onSelectWord,
-}) => {
-  const styles = useStyles();
-
-  // Split text into words
-  const words = page.text.split(/(\s+)/); // Keep whitespace
-  let charIndex = 0;
-  let wordIndex = 0;
-
-  return (
-    <View style={styles.pageContainer}>
-      <View style={styles.pageContent}>
-        {words.map((segment, idx) => {
-          const isWhitespace = /^\s+$/.test(segment);
-
-          if (isWhitespace) {
-            charIndex += segment.length;
-            return <Text key={idx}>{segment}</Text>;
-          }
-
-          const currentCharIndex = charIndex;
-          const currentWordIndex = wordIndex;
-          charIndex += segment.length;
-          wordIndex++;
-
-          // Check if this word is highlighted
-          const isHighlighted = highlights.some(
-            h => h.charIndex === currentCharIndex && h.wordText === segment
-          );
-
-          return (
-            <TouchableOpacity
-              key={idx}
-              onPress={() =>
-                onSelectWord(segment, page.pageNumber, currentCharIndex)
-              }
-              style={[
-                styles.wordButton,
-                isHighlighted && styles.wordButtonHighlighted,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.wordText,
-                  isHighlighted && styles.wordTextHighlighted,
-                ]}
-              >
-                {segment}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-    </View>
   );
 };
 
@@ -419,45 +353,14 @@ const useStyles = () => {
       flex: 1,
     },
 
-    scrollContent: {
-      paddingBottom: theme.spacing[20], // Space for toolbar
+    // PDF Container
+    pdfContainer: {
+      flex: 1,
+      backgroundColor: theme.colors.neutral[100],
     },
 
-    // Page Container
-    pageContainer: {
-      minHeight: screenHeight - 200,
-      backgroundColor: theme.colors.neutral[0],
-      padding: theme.spacing[4],
-    },
-
-    pageContent: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: theme.spacing[1],
-    },
-
-    // Word Styling
-    wordButton: {
-      paddingHorizontal: theme.spacing[1],
-      paddingVertical: 2,
-      borderRadius: theme.borders.radius.sm,
-    },
-
-    wordButtonHighlighted: {
-      backgroundColor: '#FFEB3B', // Yellow highlight
-      borderWidth: 2,
-      borderColor: theme.colors.primary[500],
-    },
-
-    wordText: {
-      fontSize: theme.typography.fontSize.base,
-      color: theme.colors.neutral[900],
-      lineHeight: 24,
-    },
-
-    wordTextHighlighted: {
-      fontWeight: '600',
-      color: theme.colors.neutral[900],
+    pdfView: {
+      flex: 1,
     },
 
     // Loading State

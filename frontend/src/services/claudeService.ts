@@ -48,7 +48,6 @@ const parseWordExplanation = (text: string): WordExplanation => {
   }
 
   // Fallback: extract information from plain text response
-  const lines = text.split('\n');
   const explanation: WordExplanation = {
     word: '',
     definition: text,
@@ -57,6 +56,48 @@ const parseWordExplanation = (text: string): WordExplanation => {
   };
 
   return explanation;
+};
+
+/**
+ * Generic function to get response from Claude API
+ */
+export const getClaudeResponse = async (prompt: string): Promise<string> => {
+  if (!CLAUDE_API_KEY) {
+    throw new Error('Claude API key not configured. Please add REACT_APP_CLAUDE_API_KEY to your environment.');
+  }
+
+  try {
+    const payload: ClaudeAPIRequest = {
+      model: 'claude-3-5-sonnet-20241022',
+      max_tokens: 1000,
+      messages: [
+        {
+          role: 'user',
+          content: prompt,
+        },
+      ],
+    };
+
+    const response = await fetch(CLAUDE_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': CLAUDE_API_KEY,
+        'anthropic-version': '2023-06-01',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      throw new Error(`API error: ${response.status}`);
+    }
+
+    const data: ClaudeAPIResponse = await response.json();
+    return data.content[0].text;
+  } catch (error) {
+    console.error('Error calling Claude API:', error);
+    throw error;
+  }
 };
 
 /**
@@ -172,6 +213,7 @@ export const getWordsExplanations = async (
 };
 
 export default {
+  getClaudeResponse,
   getWordExplanation,
   getWordsExplanations,
 };

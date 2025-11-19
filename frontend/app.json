@@ -1,18 +1,21 @@
 {
-  "name": "Neurolingo",
-  "displayName": "Neurolingo - Learn English",
-  "version": "0.1.0",
-  "description": "English language learning app with AI-powered explanations",
-  "splash": {
-    "themedIcon": true,
-    "backgroundColor": "#ffffff"
-  },
-  "slug": "neurolingo",
-  "ios": {
-    "supportsTabletMode": true,
-    "bundleIdentifier": "com.neurolingo.app"
-  },
-  "android": {
-    "package": "com.neurolingo.app"
+  "expo": {
+    "name": "Neurolingo",
+    "displayName": "Neurolingo - Learn English",
+    "version": "0.1.0",
+    "description": "English language learning app with AI-powered explanations",
+    "sdkVersion": "54.0.0",
+    "splash": {
+      "themedIcon": true,
+      "backgroundColor": "#ffffff"
+    },
+    "slug": "neurolingo",
+    "ios": {
+      "supportsTabletMode": true,
+      "bundleIdentifier": "com.neurolingo.app"
+    },
+    "android": {
+      "package": "com.neurolingo.app"
+    }
   }
 }

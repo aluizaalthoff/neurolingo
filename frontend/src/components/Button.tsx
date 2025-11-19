@@ -44,20 +44,20 @@ const Button: React.FC<ButtonProps> = ({
 }) => {
   const styles = useButtonStyles();
 
-  const buttonStyle: ViewStyle[] = [
+  const buttonStyle: (ViewStyle | undefined)[] = [
     styles.button,
     styles[`button_${variant}`],
     styles[`button_${size}`],
-    disabled && styles.buttonDisabled,
-    fullWidth && styles.buttonFullWidth,
+    ...(disabled ? [styles.buttonDisabled] : []),
+    ...(fullWidth ? [styles.buttonFullWidth] : []),
     style,
   ];
 
-  const textStyle: TextStyle[] = [
+  const textStyle: (TextStyle | undefined)[] = [
     styles.text,
     styles[`text_${variant}`],
     styles[`text_${size}`],
-    disabled && styles.textDisabled,
+    ...(disabled ? [styles.textDisabled] : []),
   ];
 
   return (

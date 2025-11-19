@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { theme } from '../theme';
 import { WordBank, ExerciseResults, Button } from '../components';
-import useSentenceExerciseStore, { Exercise } from '../store/sentenceExerciseStore';
+import useSentenceExerciseStore from '../store/sentenceExerciseStore';
 import { generateSentenceExercises, createWordBank } from '../services/exerciseService';
 
 interface SentenceExerciseScreenProps {
@@ -171,14 +171,14 @@ const SentenceExerciseScreen: React.FC<SentenceExerciseScreenProps> = ({
           <Text style={styles.errorTitle}>Could not load exercises</Text>
           <Text style={styles.errorMessage}>{error}</Text>
           <Button
-            title="Retry"
+            label="Retry"
             variant="primary"
             onPress={handleReset}
             style={styles.errorButton}
           />
           {onClose && (
             <Button
-              title="Close"
+              label="Close"
               variant="secondary"
               onPress={onClose}
               style={styles.errorButton}
@@ -198,7 +198,7 @@ const SentenceExerciseScreen: React.FC<SentenceExerciseScreenProps> = ({
       <SafeAreaView style={styles.container}>
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyText}>No exercises available</Text>
-          <Button title="Close" variant="primary" onPress={onClose} />
+          <Button label="Close" variant="primary" onPress={onClose} />
         </View>
       </SafeAreaView>
     );
@@ -271,7 +271,7 @@ const SentenceExerciseScreen: React.FC<SentenceExerciseScreenProps> = ({
 
             {/* Submit Button */}
             <Button
-              title={current.selectedAnswer ? 'Check Answer' : 'Select a word first'}
+              label={current.selectedAnswer ? 'Check Answer' : 'Select a word first'}
               variant={current.selectedAnswer ? 'primary' : 'secondary'}
               onPress={handleSubmit}
               disabled={!current.selectedAnswer}
@@ -473,7 +473,7 @@ const useStyles = () => {
     errorTitle: {
       fontSize: theme.typography.fontSize.lg,
       fontWeight: '700',
-      color: theme.colors.semantic.error[500],
+      color: theme.colors.error[500],
       textAlign: 'center',
     },
 

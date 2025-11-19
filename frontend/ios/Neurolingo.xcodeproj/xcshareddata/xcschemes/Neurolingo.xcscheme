@@ -5,6 +5,13 @@
    <BuildAction
       parallelizeBuildables = "YES"
       buildImplicitDependencies = "YES">
+      <EnvironmentVariables>
+         <EnvironmentVariable
+            name = "RCT_NO_LAUNCH_PACKAGER"
+            value = "1"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+      </EnvironmentVariables>
       <BuildActionEntries>
          <BuildActionEntry
             buildForTesting = "YES"

@@ -4,7 +4,6 @@
  */
 
 import { create } from 'zustand';
-import { Word } from '../types';
 
 export interface Highlight {
   id: string;

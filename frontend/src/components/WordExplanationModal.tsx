@@ -310,7 +310,7 @@ const useStyles = () => {
 
     errorText: {
       fontSize: theme.typography.fontSize.base,
-      color: theme.colors.semantic.error[500],
+      color: theme.colors.error[500],
       textAlign: 'center',
       fontWeight: '500',
     },

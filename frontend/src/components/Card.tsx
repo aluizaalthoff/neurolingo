@@ -6,6 +6,7 @@
 import React from 'react';
 import {
   View,
+  TouchableOpacity,
   StyleSheet,
   ViewStyle,
   Platform,
@@ -120,9 +121,6 @@ const useCardStyles = () => {
     },
   });
 };
-
-// Import TouchableOpacity for interactive cards
-import { TouchableOpacity } from 'react-native';
 
 export default Card;
 export type { CardVariant, CardSize, CardProps };

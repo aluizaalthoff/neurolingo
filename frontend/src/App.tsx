@@ -7,16 +7,15 @@ import React from 'react';
 import {
   NavigationContainer,
   DefaultTheme,
-  DarkTheme,
 } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/stack';
+import { createStackNavigator } from '@react-navigation/stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import HomeScreen from './screens/HomeScreen';
 import PDFViewerScreen from './screens/PDFViewerScreen';
 import { theme } from './theme';
 
-const Stack = createNativeStackNavigator();
+const Stack = createStackNavigator();
 
 // Custom theme based on Neurolingo design
 const NeuroingoTheme = {

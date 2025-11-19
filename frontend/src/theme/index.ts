@@ -9,31 +9,13 @@ import { spacing, spacingPresets, mobileSpacing, webSpacing } from './spacing';
 import { borders, borderPresets, borderColors, shadows, mobileBorders } from './borders';
 
 // Responsive breakpoints
-export const breakpoints = {
+const breakpoints = {
   xs: 0,
   sm: 480,
   md: 768,
   lg: 1024,
   xl: 1280,
   '2xl': 1536,
-};
-
-// Export all theme values
-export {
-  colors,
-  lightTheme,
-  typography,
-  mobileTypography,
-  spacing,
-  spacingPresets,
-  mobileSpacing,
-  webSpacing,
-  borders,
-  borderPresets,
-  borderColors,
-  shadows,
-  mobileBorders,
-  breakpoints,
 };
 
 /**
@@ -44,9 +26,9 @@ export const theme = {
   colors,
   lightTheme,
   typography,
-  spacing: spacingPresets,
-  borders: borderPresets,
-  shadows,
+  spacing: spacing as Record<string | number, number>,
+  borders: borders,
+  borderPresets,
   breakpoints,
 
   // Helper function to get platform-specific values
@@ -93,3 +75,21 @@ export interface PlatformTheme {
   spacing: Record<string, any>;
   borders: typeof borderPresets;
 }
+
+// Export individual theme values for direct imports
+export {
+  colors,
+  lightTheme,
+  typography,
+  mobileTypography,
+  spacing,
+  spacingPresets,
+  mobileSpacing,
+  webSpacing,
+  borders,
+  borderPresets,
+  borderColors,
+  shadows,
+  mobileBorders,
+  breakpoints,
+};
